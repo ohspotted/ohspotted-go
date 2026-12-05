@@ -14,7 +14,7 @@ func main() {
 		log.Fatal(err)
 	}
 	ctx := context.Background()
-	response, err := client.Request(ctx, "GET", "/account", nil)
+	response, err := client.Request(ctx, "GET", "/usage", nil)
 	if apiError, ok := ohspotted.IsAPIError(err); ok {
 		log.Fatalf("HTTP %d: %s", apiError.StatusCode, apiError.Message)
 	}

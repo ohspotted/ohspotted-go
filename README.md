@@ -62,7 +62,7 @@ Each method uses the HTTP verb of its endpoint. `GET` and `DELETE` send paramete
 ## Any endpoint
 
 ```go
-response, err := client.Request(ctx, "GET", "/account", nil)
+response, err := client.Request(ctx, "GET", "/usage", nil)
 ```
 
 ## Errors

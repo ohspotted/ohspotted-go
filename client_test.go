@@ -247,7 +247,7 @@ func TestAPIError(t *testing.T) {
 	client, _ := newTestClient(t, func(*http.Request) *http.Response {
 		return jsonResponse(401, `{"error":"Invalid API Key"}`)
 	})
-	_, err := client.Request(context.Background(), "GET", "/account", nil)
+	_, err := client.Request(context.Background(), "GET", "/usage", nil)
 	apiError, ok := IsAPIError(err)
 	if !ok || apiError.StatusCode != 401 || apiError.Message != "Invalid API Key" {
 		t.Fatalf("unexpected error %v", err)
@@ -261,7 +261,7 @@ func TestTransportError(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = client.Request(context.Background(), "GET", "/account", nil)
+	_, err = client.Request(context.Background(), "GET", "/usage", nil)
 	var transportError *TransportError
 	if !errors.As(err, &transportError) {
 		t.Fatalf("expected TransportError, got %v", err)
@@ -276,7 +276,7 @@ func TestTimeout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = client.Request(context.Background(), "GET", "/account", nil)
+	_, err = client.Request(context.Background(), "GET", "/usage", nil)
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("expected deadline exceeded, got %v", err)
 	}
@@ -301,7 +301,7 @@ func TestRetries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.Request(context.Background(), "POST", "/account", map[string]any{"q": "x"}); err != nil || calls != 4 {
+	if _, err := client.Request(context.Background(), "POST", "/usage", map[string]any{"q": "x"}); err != nil || calls != 4 {
 		t.Fatalf("expected success after 4 calls, got %v after %d", err, calls)
 	}
 }
@@ -313,7 +313,7 @@ func TestRetryLimitsAndClientErrors(t *testing.T) {
 			calls++
 			return jsonResponse(status, `{"error":"x"}`), nil
 		})}})
-		_, err := client.Request(context.Background(), "GET", "/account", nil, options...)
+		_, err := client.Request(context.Background(), "GET", "/usage", nil, options...)
 		return calls, err
 	}
 	if calls, err := newClient(503); calls != 3 || err == nil {
@@ -349,7 +349,7 @@ func TestUnauthorizedIsNeverRetried(t *testing.T) {
 			}
 			return jsonResponse(200, `{}`), nil
 		})}})
-		_, _ = client.Request(context.Background(), "GET", "/account", nil)
+		_, _ = client.Request(context.Background(), "GET", "/usage", nil)
 		if calls != c.calls {
 			t.Fatalf("%q: %d calls, want %d", c.message, calls, c.calls)
 		}
@@ -360,13 +360,13 @@ func TestNestedErrorMessage(t *testing.T) {
 	client, _ := newTestClient(t, func(*http.Request) *http.Response {
 		return jsonResponse(402, `{"error":{"code":"no_credits","message":"No credits left"}}`)
 	})
-	_, err := client.Request(context.Background(), "GET", "/account", nil)
+	_, err := client.Request(context.Background(), "GET", "/usage", nil)
 	var apiError *APIError
 	if !errors.As(err, &apiError) || apiError.Message != "No credits left" || apiError.Code != "no_credits" {
 		t.Fatalf("unexpected error %v", err)
 	}
 	client, _ = newTestClient(t, func(*http.Request) *http.Response { return jsonResponse(400, `{"error":"Bad request"}`) })
-	_, err = client.Request(context.Background(), "GET", "/account", nil)
+	_, err = client.Request(context.Background(), "GET", "/usage", nil)
 	if !errors.As(err, &apiError) || apiError.Message != "Bad request" || apiError.Code != "" {
 		t.Fatalf("unexpected error %v", err)
 	}
