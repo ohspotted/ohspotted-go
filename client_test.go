@@ -124,37 +124,27 @@ func TestPostSendsJSONBody(t *testing.T) {
 	}
 }
 
-func TestWaitLocationDependsOnTheEndpoint(t *testing.T) {
+func TestPostSendsParametersInTheBody(t *testing.T) {
 	client, calls := newTestClient(t, okJSON)
-	ctx := context.Background()
-	if _, err := client.Request(ctx, "POST", "/products/{id}/check", map[string]any{"id": "p1", "wait": true}); err != nil {
+	if _, err := client.Request(context.Background(), "POST", "/targets", map[string]any{"url": "https://www.linkedin.com/company/linkedin"}); err != nil {
 		t.Fatal(err)
 	}
-	if (*calls)[0].request.URL.RawQuery != "wait=true" || string((*calls)[0].body) != "{}" {
-		t.Fatalf("unexpected check %s ?%s", (*calls)[0].body, (*calls)[0].request.URL.RawQuery)
-	}
-	if _, err := client.Request(ctx, "POST", "/products", map[string]any{"product": "B09DFCB66S", "wait": true}); err != nil {
-		t.Fatal(err)
-	}
-	var body map[string]any
-	if err := json.Unmarshal((*calls)[1].body, &body); err != nil {
-		t.Fatal(err)
-	}
-	if (*calls)[1].request.URL.RawQuery != "" || body["wait"] != true {
-		t.Fatalf("unexpected track %v ?%s", body, (*calls)[1].request.URL.RawQuery)
+	call := (*calls)[0]
+	if call.request.URL.Path != "/api/v1/targets" || call.request.URL.RawQuery != "" || string(call.body) != `{"url":"https://www.linkedin.com/company/linkedin"}` {
+		t.Fatalf("unexpected POST %s ?%s", call.body, call.request.URL.RawQuery)
 	}
 }
 
 func TestPatchAndDelete(t *testing.T) {
 	client, calls := newTestClient(t, okJSON)
 	ctx := context.Background()
-	if _, err := client.Request(ctx, "PATCH", "/products/{id}", map[string]any{"id": "p1", "paused": true}); err != nil {
+	if _, err := client.Request(ctx, "PATCH", "/targets/{id}", map[string]any{"id": "p1", "paused": true}); err != nil {
 		t.Fatal(err)
 	}
 	if (*calls)[0].request.Method != "PATCH" || string((*calls)[0].body) != `{"paused":true}` {
 		t.Fatalf("unexpected PATCH %s", (*calls)[0].body)
 	}
-	if _, err := client.Request(ctx, "DELETE", "/products/{id}", map[string]any{"id": "p1"}); err != nil {
+	if _, err := client.Request(ctx, "DELETE", "/targets/{id}", map[string]any{"id": "p1"}); err != nil {
 		t.Fatal(err)
 	}
 	if (*calls)[1].request.Method != "DELETE" || len((*calls)[1].body) != 0 {

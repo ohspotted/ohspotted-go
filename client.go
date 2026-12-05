@@ -232,22 +232,9 @@ func (c *Client) send(ctx context.Context, opts requestOptions, pathTemplate str
 			target += "?" + query
 		}
 	} else {
-		// The API reads wait from the query string on POST /products/{id}/check.
-		var queryParams []param
 		values := make(map[string]any, len(rest))
 		for _, p := range rest {
-			if p.name == "wait" && pathTemplate == "/products/{id}/check" {
-				queryParams = append(queryParams, p)
-				continue
-			}
 			values[p.name] = p.value
-		}
-		query, err := encodeQuery(queryParams)
-		if err != nil {
-			return nil, err
-		}
-		if query != "" {
-			target += "?" + query
 		}
 		encoded, err := json.Marshal(values)
 		if err != nil {
